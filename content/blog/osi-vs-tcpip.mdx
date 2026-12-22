@@ -1,0 +1,90 @@
+---
+title: "OSI vs TCP/IP — Understanding Packet Flow"
+slug: "osi-vs-tcpip"
+description: "Using Packet Tracer's Simulation Mode to watch a real HTTP request move layer by layer — DNS, TCP handshake, routing, ARP, and encapsulation."
+category: "Networking and Network Security"
+tags: ["OSI Model","TCP/IP","Packet Flow"]
+published: "2026-02-05"
+updated: null
+featured: true
+draft: false
+---
+
+## What I Learned
+
+I spent time in Packet Tracer trying to understand how the OSI and TCP/IP models actually work when you open a website. Everyone memorizes the layers, but I wanted to see them in action.
+
+The biggest realization: **these aren't just theoretical concepts**. Every time data moves across a network, it goes through these layers — wrapping and unwrapping information at each step.
+
+## The Two Models
+
+| OSI (7 Layers) | TCP/IP (4 Layers) | What Happens |
+| --- | --- | --- |
+| Application<br />Presentation<br />Session | Application | User programs, data formatting, encryption |
+| Transport | Transport | TCP/UDP, ports, reliability |
+| Network | Internet | IP addresses, routing |
+| Data Link<br />Physical | Network Access | MAC addresses, physical transmission |
+
+**OSI = Teaching model** (theoretical)<br /> **TCP/IP = Practical model** (what actually runs on networks)
+
+## Real Example: Opening google.com
+
+When I opened `https://google.com` in my lab browser, here's what I observed happening:
+
+### 1. DNS Resolution (Application Layer)
+
+Browser asks: "What's the IP address of google.com?"<br /> DNS server replies with the IP.
+
+### 2. TCP Handshake (Transport Layer)
+
+Three-way handshake begins:<br /> SYN → SYN-ACK → ACK<br /> Port 443 for HTTPS is used.
+
+### 3. IP Routing (Network Layer)
+
+Router checks: "Is this IP in my network?"<br /> No → Send to default gateway<br /> Source IP and Destination IP added to packet.
+
+### 4. MAC Addressing (Data Link Layer)
+
+Router needs MAC address of next hop<br /> ARP request: "Who has this IP?"<br /> Switches forward frames using MAC tables.
+
+### 5. Physical Transmission
+
+Bits travel as electrical signals through cables.
+
+> **Encapsulation:** Each layer adds its own header. Data → Segment → Packet → Frame → Bits
+
+## My Lab Topology
+
+I created a simple topology in Packet Tracer to watch packets move through these layers in Simulation Mode. Seeing the packet get encapsulated at each layer made everything click.
+
+![Packet Tracer network topology for OSI vs TCP/IP — Understanding Packet Flow](/labs/networking/OSI%20vs%20TCP/osi_vs_tcp_network_structure.png)
+
+> **Download my Packet Tracer lab:**
+>
+> [Download Lab File](/labs/networking/OSI%20vs%20TCP/osi_vs_tcp.pkt)
+
+### What I Did
+
+- Set up PC → Switch → Router → Internet topology
+- Opened Simulation Mode in Packet Tracer
+- Sent an HTTP request
+- Watched headers get added at each layer
+- Observed the return journey (decapsulation)
+
+## Key Takeaways
+
+#### What I Understood
+
+- OSI and TCP/IP aren't competing — they describe the same process differently
+- Every network communication goes through these layers
+- Troubleshooting becomes easier when you know which layer to check
+- Packet Tracer's Simulation Mode is perfect for visualizing this
+
+### For Troubleshooting
+
+Now when something breaks, I know where to look:
+
+- Can't reach website? → Check Application/Transport layer (DNS, ports)
+- Can't ping outside network? → Check Network layer (routing, gateway)
+- Can't communicate with device on same network? → Check Data Link (ARP, MAC)
+- No link lights? → Check Physical layer (cables)

@@ -1,0 +1,55 @@
+---
+title: "Shuffle SOAR — Security Automation"
+slug: shuffle-soar
+description: "Shuffle playbooks for indicator enrichment, IP reputation checks, and alert triage with Python, VirusTotal, and AbuseIPDB."
+category: Security Automation
+tags: ["Shuffle SOAR", "REST APIs", "Python", "VirusTotal", "AbuseIPDB"]
+status: Completed
+featured: false
+draft: false
+---
+
+## Implementation
+
+I built Shuffle playbooks to enrich indicators, check IP reputations, and support alert triage. Python scripts provided risk scoring, threat classification, and investigation reports.
+
+## Step-by-step procedure
+
+1. Create a Shuffle workflow and choose a manual trigger or the appropriate alert input.
+2. For IP reputation, pass an input IP to the VirusTotal action using a configured API connection; extract reputation and malicious-detection fields.
+3. For combined enrichment, retrieve VirusTotal and AbuseIPDB results and retain the provider outputs for the same input indicator.
+4. Pass normalized result fields to a Python node. Calculate the composite score, map it to a risk category, and return a structured result.
+5. Add risk-evaluation conditions and an email notification action where configured; connect the nodes and run the workflow.
+6. Validate with known IPs and review workflow execution logs and output. Keep the indicator, score, category, and notification outcome together as investigation evidence.
+
+## Outcomes
+
+- The combined enrichment exercise returned a LOW risk score of 15 for `8.8.8.8`.
+- A later risk-scoring and notification execution showed alert `SOC-1006` with score 100 and HIGH risk.
+- The playbooks demonstrate VirusTotal/AbuseIPDB enrichment, Python-based scoring, and an email notification workflow. The scores are outputs from the documented exercises, not a claim that every provider response will agree or be available.
+- Case-study evidence can include the redacted workflow, provider outputs, Python scoring logic, LOW/HIGH examples, email result, and execution logs.
+
+## Follow-up lab design
+
+The follow-up design below tests how enrichment should behave when providers disagree, time out, or return incomplete results.
+
+### Proposed architecture
+
+<Flow steps={['Synthetic alert', 'Shuffle input validation', 'Reputation lookups', 'Analyst review']} />
+
+The first lab iteration would use synthetic alerts and stored example responses. Python would normalize the indicator and check that it is a public IP address eligible for lookup. The outbound request would contain only the validated indicator. API credentials would stay in the workflow's secret store.
+
+### Enrichment workflow
+
+1. Extract the indicator, normalize its representation and deduplicate repeated requests within the same alert.
+2. Obtain VirusTotal and AbuseIPDB reports through their REST APIs. Save provider names, observation times and response status alongside the results.
+3. Place both reports in the review record. Preserve the difference between a successful lookup with no matching evidence and an unavailable provider.
+4. Send the record to an analyst for disposition. Include the originating alert reference and a short explanation of any conflicting verdicts.
+
+### Failure handling
+
+The test matrix would cover a malformed value, a private address, disagreement between providers, a provider timeout and a rate-limited response. The rate-limit case should preserve the partial result and defer the pending lookup according to the provider's retry guidance.
+
+### Evidence to collect
+
+The planned review artifact is a redacted workflow diagram and one input/output pair for each test case. Replaying the same alert should update the existing review record without creating a second analyst task.

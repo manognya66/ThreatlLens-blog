@@ -1,0 +1,59 @@
+---
+title: "Elastic Security + pfSense"
+slug: elastic-pfsense
+description: "Endpoint and firewall monitoring with Elastic Defend and pfSense, including four custom detection rules tested in simulated investigations."
+category: Network Monitoring
+tags: ["Elastic Security", "Elastic Agent", "pfSense", "KQL", "Network Security"]
+status: Completed
+featured: true
+draft: false
+---
+
+## Implementation
+
+I integrated Elastic Defend endpoint telemetry and pfSense firewall logs in Elastic Security. I wrote four custom detections for suspicious processes and network anomalies, and closed four simulated incidents mapped to MITRE ATT&CK.
+
+## Step-by-step procedure
+
+1. Create an Elastic Security environment and enroll the Windows endpoint with Elastic Agent using an endpoint policy.
+2. Verify Windows event and Elastic Defend telemetry is arriving in Elastic Security.
+3. Configure pfSense WAN/LAN interfaces and network addressing, then enable firewall logging and forward the logs to the Elastic collection path.
+4. Create a permitted test path and a restricted path; configure the relevant firewall rules and aliases where needed.
+5. Generate controlled endpoint and network activity, then confirm expected detections and firewall records appear in Elastic.
+6. Author and tune detection rules for suspicious process and network behavior. Review alerts, investigate evidence, and map supported behaviors to MITRE ATT&CK.
+7. Use Claude-assisted summaries only as an investigation aid; validate conclusions against the raw endpoint and firewall records before closing incidents.
+
+## Outcomes
+
+- Ingested Elastic Defend endpoint telemetry and pfSense firewall logs into Elastic Security.
+- Authored four custom detections and closed four simulated incidents mapped to MITRE ATT&CK.
+- Claude-assisted investigation supported analyst review; it did not independently detect or remediate threats.
+
+## Follow-up lab design
+
+A follow-up exercise would trace a firewall decision from a rule to its indexed fields in Kibana. The steps below outline that exercise.
+
+### Proposed architecture
+
+<Flow steps={['pfSense filter log', 'Syslog receiver with Elastic Agent', 'Elastic Security', 'Kibana investigation']} />
+
+Two isolated client segments would generate ordinary connection attempts to a test service. pfSense would forward its firewall logs to the Agent host using the pfSense integration. The plan includes checking the firewall timezone against the indexed event timestamp before comparing records. [Elastic pfSense integration](https://www.elastic.co/docs/reference/integrations/pfsense)
+
+### Collection and validation
+
+1. Define one permitted path and one intentionally denied path. Record the test time, interfaces and expected rule decisions.
+2. Generate both connections and find their corresponding raw records at the receiver.
+3. Inspect each indexed record for source, destination, port, interface and action. Document any field lost during parsing.
+4. Filter an investigation view to the test service, then pivot from a decision back to the original record.
+
+### Investigation filter
+
+This Kibana Query Language example selects records with populated source and destination addresses for a test HTTPS service. The analyst would add the observed interface and action values after validating the parser output. [Kibana Query Language reference](https://www.elastic.co/docs/reference/query-languages/kql)
+
+```kql
+source.ip: * and destination.ip: * and destination.port: 443
+```
+
+### Review artifacts
+
+A topology diagram, a redacted screenshot of the paired records and a table comparing expected and observed decisions would document the first run. If a record is missing, the next diagnostic step is to check local firewall logging, syslog delivery and indexing separately.

@@ -1,0 +1,61 @@
+---
+title: "Splunk + Suricata + BOTSv3"
+slug: splunk-suricata-botsv3
+description: "Network threat hunting with Suricata and Windows logs in Splunk, plus SPL searches and dashboards for the BOTSv3 dataset."
+category: Threat Hunting
+tags: ["Splunk Enterprise", "SPL", "Suricata IDS", "BOTSv3 Dataset"]
+status: Completed
+featured: false
+draft: false
+---
+
+## Implementation
+
+I integrated Suricata IDS and Windows logs with Splunk and validated ingestion with a known-signature test. I wrote SPL queries and dashboards to investigate security events in the BOTSv3 dataset.
+
+## Step-by-step procedure
+
+1. Install RHEL in a virtual machine, configure network access, and install Splunk Enterprise.
+2. Open Splunk Web on port 8000 and configure a Windows Universal Forwarder to collect Windows Security and System events.
+3. Install and configure Suricata, generate controlled network traffic, and confirm the IDS produces an alert.
+4. Forward Suricata events into Splunk and validate parsing and rule firing with a known-signature test.
+5. Import the BOTSv3 dataset, establish the relevant time range, and inventory its indexes and sourcetypes.
+6. Use SPL to investigate authentication events and suspicious network activity; pivot between available endpoint and network evidence.
+7. Save useful searches and operational dashboards, then record the evidence and investigation conclusions.
+
+## Outcomes
+
+- Confirmed Suricata alert generation with a controlled request to `testmynids.org` and observed the alert in the lab workflow.
+- Ingested Windows and Suricata telemetry and used SPL searches and dashboards to investigate BOTSv3 security events.
+- Produced practical evidence of Windows event analysis, network alert investigation, and correlation across the sources available in the dataset. Keep the BOTSv3 historical timeline distinct from live sensor-test events.
+
+## Follow-up lab design
+
+The follow-up exercise below separates historical BOTSv3 evidence from sensor testing so that the two timelines remain interpretable.
+
+### Proposed architecture
+
+<Flow steps={['BOTSv3 historical index', 'Splunk source inventory', 'Time-bounded pivots', 'Evidence timeline']} />
+
+The sensor branch would send Suricata EVE JSON to a dedicated lab index. Each investigation would retain its dataset and original event time. The historical scenario and present-day sensor traffic would have separate timelines. [Splunk BOTSv3 dataset](https://github.com/splunk/botsv3)
+
+### First search
+
+This SPL query inventories the available historical sources before selecting a question to investigate. The explicit time range includes old events even when the search interface defaults to recent activity.
+
+```spl
+index=botsv3 earliest=0
+| stats count min(_time) AS first_seen max(_time) AS last_seen BY sourcetype
+| convert ctime(first_seen) ctime(last_seen)
+| sort - count
+```
+
+### Investigation workflow
+
+Select a small event window and write down a testable hypothesis. Pivot on one observed entity at a time, recording the field used and the independent source that supports or challenges the interpretation. Bound the final timeline by the data actually available.
+
+For the separate sensor exercise, inspect a captured EVE record and compare its timestamp, sensor identifier and network tuple with the indexed event. Document the extracted field names before using them in a saved search.
+
+### Validation criteria
+
+The historical exercise should yield a reproducible search sequence and a short list of evidence gaps. The sensor exercise should yield a sanitized raw-to-indexed comparison. ATT&CK technique mapping would follow a documented behavior and its evidence references.

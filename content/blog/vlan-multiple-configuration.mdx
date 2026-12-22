@@ -1,0 +1,261 @@
+---
+title: "Multiple VLANs Configuration — VLAN Segmentation"
+slug: "vlan-multiple-configuration"
+description: "Configuring three VLANs on a single switch, using interface range for bulk configuration, and testing complete Layer 2 isolation between VLANs."
+category: "Networking and Network Security"
+tags: ["VLAN","Multiple VLANs","Interface Range","Network Segmentation"]
+published: "2026-02-16"
+updated: null
+featured: false
+draft: false
+---
+
+## What I Learned
+
+I created three separate VLANs on a single switch and saw real network segmentation in action. Computers in VLAN 100 couldn't ping computers in VLAN 200 or 300 — complete isolation at Layer 2, even though they're all on the same physical switch.
+
+The `interface range` command was a game-changer for configuring multiple ports at once. Instead of configuring 10 ports individually, I grouped them and applied VLAN settings in one command.
+
+## VLAN Segmentation
+
+**VLAN Segmentation** divides a physical network into multiple logical networks. Each VLAN is a separate broadcast domain, providing isolation, security, and traffic control without requiring separate physical switches.
+
+### Why Segment with Multiple VLANs?
+
+> **Real-World Example:** A company might use:
+>
+> - VLAN 100 → Management/Admin
+> - VLAN 200 → Employees
+> - VLAN 300 → Guest WiFi
+>
+> Each department is isolated, preventing guests from accessing employee Tools.
+
+### Interface Range Command
+
+The `interface range` command configures multiple interfaces simultaneously:
+
+**Interface Range Examples**
+
+```bash
+! Configure Fa0/10 through Fa0/20
+interface range fa0/10-20
+
+! Configure Fa0/1, Fa0/5, and Fa0/10
+interface range fa0/1, fa0/5, fa0/10
+
+! Configure Fa0/10-20 AND Fa0/30
+interface range fa0/10-20, fa0/30
+```
+
+## My Lab Topology
+
+One switch connecting multiple computers across three VLANs. Different port ranges assigned to different VLANs for department segmentation.
+
+![Packet Tracer network topology for Multiple VLANs Configuration — VLAN Segmentation](/labs/networking/VLAN/VLAN-2.png)
+
+> **Download my Packet Tracer lab:**
+>
+> [Download Lab File](/labs/networking/VLAN/VLAN-2.pkt)
+
+### VLAN Design
+
+| VLAN ID | VLAN Name | Ports | Purpose |
+| --- | --- | --- | --- |
+| **100** | Management | Fa0/10-20, Fa0/30 | Admin &amp; IT staff |
+| **200** | Employees | Fa0/1-9 | Regular employees |
+| **300** | Guests | Fa0/21-24 | Guest access |
+
+### Expected Behavior
+
+> **Communication Rules:**
+>
+> - ✅ Devices in VLAN 100 can ping each other
+> - ✅ Devices in VLAN 200 can ping each other
+> - ✅ Devices in VLAN 300 can ping each other
+> - ❌ VLAN 100 cannot ping VLAN 200 (isolated)
+> - ❌ VLAN 200 cannot ping VLAN 300 (isolated)
+> - ❌ VLAN 100 cannot ping VLAN 300 (isolated)
+
+## Configuration Steps
+
+### Step 1 — Create All VLANs
+
+**Cisco IOS — Switch Configuration**
+
+```bash
+enable
+configure terminal
+
+! Create VLAN 100
+vlan 100
+ name Management
+ exit
+
+! Create VLAN 200
+vlan 200
+ name Employees
+ exit
+
+! Create VLAN 300
+vlan 300
+ name Guests
+ exit
+```
+
+### Step 2 — Assign Port Ranges to VLANs
+
+#### VLAN 100 (Management) — Fa0/10-20 and Fa0/30
+
+**VLAN 100 Configuration**
+
+```bash
+! Configure range Fa0/10 through Fa0/20
+interface range fa0/10-20
+ switchport mode access
+ switchport access vlan 100
+ no shutdown
+ exit
+
+! Configure Fa0/30
+interface fa0/30
+ switchport mode access
+ switchport access vlan 100
+ no shutdown
+ exit
+```
+
+#### VLAN 200 (Employees) — Fa0/1-9
+
+**VLAN 200 Configuration**
+
+```bash
+! Configure range Fa0/1 through Fa0/9
+interface range fa0/1-9
+ switchport mode access
+ switchport access vlan 200
+ no shutdown
+ exit
+```
+
+#### VLAN 300 (Guests) — Fa0/21-24
+
+**VLAN 300 Configuration**
+
+```bash
+! Configure range Fa0/21 through Fa0/24
+interface range fa0/21-24
+ switchport mode access
+ switchport access vlan 300
+ no shutdown
+ exit
+
+! Save configuration
+end
+write memory
+```
+
+> **Pro Tip:** Using `interface range` saved me tons of time. Instead of typing 11 separate interface configurations for VLAN 100, I did it in two commands!
+
+### Step 3 — Verify Configuration
+
+**Verification**
+
+```bash
+! Show all VLANs
+show vlan brief
+
+! Show specific VLAN
+show vlan id 100
+show vlan id 200
+show vlan id 300
+
+! Verify specific interface
+show interface fa0/10 switchport
+show interface fa0/5 switchport
+show interface fa0/22 switchport
+```
+
+### Understanding show vlan brief Output
+
+**Sample Output**
+
+```bash
+Switch# show vlan brief
+
+VLAN Name                             Status    Ports
+---- -------------------------------- --------- -------------------------------
+1    default                          active    Fa0/25, Fa0/26, Fa0/27, ...
+100  Management                       active    Fa0/10, Fa0/11, Fa0/12,
+                                                 Fa0/13, Fa0/14, Fa0/15,
+                                                 Fa0/16, Fa0/17, Fa0/18,
+                                                 Fa0/19, Fa0/20, Fa0/30
+200  Employees                        active    Fa0/1, Fa0/2, Fa0/3,
+                                                 Fa0/4, Fa0/5, Fa0/6,
+                                                 Fa0/7, Fa0/8, Fa0/9
+300  Guests                           active    Fa0/21, Fa0/22, Fa0/23, Fa0/24
+```
+
+### Step 4 — Test VLAN Isolation
+
+> **Testing Results:**
+>
+> - Computer on Fa0/10 (VLAN 100) ✅ pinged computer on Fa0/15 (VLAN 100) — Success
+> - Computer on Fa0/10 (VLAN 100) ❌ pinged computer on Fa0/5 (VLAN 200) — Failed (isolated)
+> - Computer on Fa0/22 (VLAN 300) ✅ pinged computer on Fa0/23 (VLAN 300) — Success
+>
+> This proved VLANs were properly isolating traffic!
+
+### Optional — Bulk Configuration Tips
+
+**Advanced Interface Range**
+
+```bash
+! Configure multiple non-contiguous ranges at once
+interface range fa0/1-9, fa0/21-24
+ description Employee and Guest ports
+ spanning-tree portfast
+ no shutdown
+ exit
+
+! Apply settings to ALL FastEthernet ports
+interface range fa0/1-24
+ switchport mode access
+ exit
+```
+
+## Key Takeaways
+
+#### What I Understood
+
+- Multiple VLANs on one switch provide complete Layer 2 isolation
+- `interface range` command drastically speeds up configuration
+- Each VLAN is a separate broadcast domain
+- Devices in different VLANs cannot communicate without a router
+- VLAN names help identify purpose but don't affect functionality
+- Port ranges can be non-contiguous (Fa0/10-20, Fa0/30)
+- `show vlan brief` shows all VLANs and their member ports
+
+### VLAN Design Best Practices
+
+| Practice | Reason |
+| --- | --- |
+| Plan VLAN IDs in ranges | 100-199 = Management, 200-299 = Users, etc. |
+| Always name VLANs | Easier troubleshooting and documentation |
+| Document port assignments | Know which ports belong to which VLAN |
+| Use interface range | Faster configuration, fewer errors |
+| Shutdown unused ports | Security — prevent unauthorized connections |
+
+### Interface Range Syntax
+
+| Command | What It Does |
+| --- | --- |
+| `interface range fa0/1-10` | Fa0/1 through Fa0/10 (continuous) |
+| `interface range fa0/1, fa0/5` | Only Fa0/1 and Fa0/5 (specific ports) |
+| `interface range fa0/1-10, fa0/20` | Fa0/1-10 plus Fa0/20 |
+| `interface range fa0/1-24` | All FastEthernet ports |
+
+### Common Mistakes
+
+> - **Wrong range syntax:** Used spaces instead of hyphens — `fa0/1 - 10` instead of `fa0/1-10`
+> - **Forgot to create VLAN first:** Assigned ports to VLAN 100 before creating it — Cisco auto-created it but best practice is explicit creation
+> - **Tested within same VLAN:** Initially tested ping between two computers in VLAN 100 and thought isolation failed — needed to test across VLANs

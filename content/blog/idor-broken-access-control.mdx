@@ -1,0 +1,27 @@
+---
+title: "Broken Access Control - Insecure Direct Object Reference (IDOR)"
+slug: "idor-broken-access-control"
+description: "An OWASP Juice Shop learning exercise on object ownership, authorization boundaries, and evidence for access-control reviews."
+category: "Offensive Security"
+tags: ["IDOR","Broken Access Control","OWASP A01","Burp Suite"]
+published: "2026-03-12"
+updated: null
+featured: false
+draft: false
+---
+
+## Lab context
+
+This Junior Penetration Tester exercise used OWASP Juice Shop to study insecure direct object references (IDOR). An application can know who a user is and still return a record the user has no right to read.
+
+## What to investigate
+
+A successful HTTP response alone cannot establish an access-control failure. Compare the authenticated principal and tenant with the record owner or the policy that granted access. Distinguish legitimate delegation, such as a support role, from unexpected access across accounts.
+
+## Defensive controls
+
+Apply object-level authorization on the server for each read and write. Scope data access to the acting principal and its approved roles. Include ownership and tenant boundaries in regression tests. Record authorization decisions without storing the contents of private records.
+
+## Investigation evidence
+
+Correlate request time, route, pseudonymous actor, access decision, and object-owner context. Preserve the relevant audit events before deciding whether escalation is warranted.

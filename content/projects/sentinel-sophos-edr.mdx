@@ -1,0 +1,61 @@
+---
+title: "Microsoft Sentinel + Sophos EDR"
+slug: sentinel-sophos-edr
+description: "A lab correlating Windows authentication events with Sophos endpoint detections in Microsoft Sentinel."
+category: Endpoint Investigation
+tags: ["Microsoft Sentinel", "Sophos Endpoint Security", "KQL", "Windows Security Events"]
+status: Completed
+featured: true
+draft: false
+---
+
+## Implementation
+
+I integrated Windows Security Events and Sophos endpoint logs in Microsoft Sentinel. I wrote custom KQL rules for authentication anomalies and malware detections, then used those signals to investigate and manage lab incidents.
+
+## Step-by-step procedure
+
+1. Provision the Azure Log Analytics workspace and enable Microsoft Sentinel.
+2. Configure Sophos Central API access and connect Sophos endpoint events to the Sentinel workspace.
+3. Confirm endpoint events arrive in `SophosEPEvents_CL`, then inspect representative records and timestamps.
+4. Ingest Windows Security Events and use KQL to review authentication activity and endpoint detections.
+5. Build the SOC-005 correlation across Windows failed logins (Event ID 4625), successful logins (Event ID 4624), and Sophos endpoint events. Use `let` and `join` operations with a 30-minute correlation window; configure High severity.
+6. Generate a controlled EICAR test event, verify the detection in Sophos and Sentinel, investigate the incident, and record the evidence and disposition.
+7. Configure the SOC-006 Logic App (`SOC-006-Incident-Email-Notification`) with a Sentinel incident trigger and email action, then scope the automation rule to SOC-005.
+
+## Outcomes
+
+- Endpoint and Windows authentication telemetry were available for KQL investigation, and custom analytics covered authentication anomalies and malware detections.
+- SOC-005 correlated failed and successful sign-ins with Sophos endpoint detections over the 30-minute window and was configured as High severity.
+- Useful case-study evidence: sanitized architecture and connector views, KQL, SOC-005 configuration, incident investigation, and the SOC-006 workflow.
+
+## Follow-up lab design
+
+A follow-up exercise would compare a burst of failed sign-ins with endpoint evidence, including what an analyst can conclude when one source is delayed. The sample query below illustrates that investigation.
+
+### Proposed architecture
+
+<Flow steps={['Windows security log', 'Azure Monitor Agent', 'Sentinel workspace', 'Analyst timeline']} />
+
+The proposed environment includes an instrumented Windows test host and an isolated workspace. A second evidence source would be a timestamped Sophos alert export from the lab. The analyst would compare its endpoint identity and event time against Windows records before designing a live integration. Windows security events can be collected through the Sentinel connector for Azure Monitor Agent. [Microsoft collection guidance](https://learn.microsoft.com/en-us/azure/azure-monitor/vm/data-collection-windows-events)
+
+### Starting query
+
+This exploratory Kusto query groups failed Windows sign-ins by machine and target account. Its counts provide a starting point for reviewing a time window. A detection threshold would need a baseline for that host and account type.
+
+```kql
+SecurityEvent
+| where TimeGenerated > ago(24h) and EventID == 4625
+| summarize Failures = count() by Computer, TargetAccount, bin(TimeGenerated, 15m)
+| order by Failures desc
+```
+
+### Analyst workflow
+
+Review the failure reason and logon type, then look for a successful sign-in involving the same account and source. Align the observations with Sophos endpoint activity in UTC. Record which identifiers agree across sources and preserve any ambiguity introduced by clock drift or a reused hostname.
+
+A repeated-guessing hypothesis could justify reviewing ATT&CK T1110 (Brute Force). Supporting evidence would need to distinguish repeated guesses from, for example, a scheduled task repeatedly submitting an expired credential. [MITRE ATT&CK T1110](https://attack.mitre.org/techniques/T1110/)
+
+### Evidence to collect
+
+The first run should produce a sanitized timeline with event times, account aliases, endpoint aliases and the disposition rationale. A second pass should test whether the triage criteria still work when the Sophos export is delayed or missing.

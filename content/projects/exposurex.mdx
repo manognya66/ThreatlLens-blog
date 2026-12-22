@@ -1,0 +1,52 @@
+---
+title: "ExposureX — Continuous Exposure Management & Risk Intelligence"
+slug: exposurex
+description: "An external exposure management platform that combines threat intelligence, CISA KEV correlation, and credential exposure monitoring to prioritize risk."
+category: Exposure Management
+tags: ["Next.js", "FastAPI", "PostgreSQL", "Docker", "Threat Intelligence APIs"]
+status: Completed
+featured: true
+draft: false
+---
+
+## Implementation
+
+I developed ExposureX with Python, FastAPI, Next.js, PostgreSQL, and Docker to review externally exposed assets, vulnerability findings, and potential credential exposure. I integrated threat intelligence APIs and CISA Known Exploited Vulnerabilities data into risk scoring, with role-based access and multi-factor authentication for the review workspace.
+
+## Step-by-step procedure
+
+1. Define the external attack-surface problem, the platform's core review features, and the data model for assets, findings, and risk evidence.
+2. Set up the FastAPI service and PostgreSQL database; implement the data models, API endpoints, and authentication used by the delivered version.
+3. Implement asset and vulnerability review logic, then connect the threat-intelligence and vulnerability data sources retained in the final implementation, including CISA KEV correlation.
+4. Build the Next.js dashboard, asset-management views, and vulnerability/risk views; connect them to the backend APIs.
+5. Add and verify role-based access control and MFA where implemented in the delivered version.
+6. Validate database operations, vulnerability/risk processing, and frontend-to-backend integration using sample security data.
+7. Review risk results and preserve the source and evidence behind each finding; document which capabilities are implemented versus planned.
+
+## Outcomes
+
+- Delivered a full-stack exposure-management platform using Next.js, FastAPI, PostgreSQL, and Docker.
+- Combined available threat-intelligence data with CISA KEV correlation and dynamic risk scoring, with RBAC and MFA in the review workspace.
+
+## Follow-up lab design
+
+Two assets can share a vulnerability and still need different responses. The follow-up design below explores how to present the factors behind each priority to an asset owner.
+
+### Proposed architecture
+
+<Flow steps={['Asset and advisory records', 'FastAPI normalization', 'PostgreSQL evidence history', 'Next.js review queue']} />
+
+The proposed Docker lab would use a small synthetic asset inventory, dated vulnerability records and read-only threat intelligence lookups. Each observation would carry its source and collection time. A separate asset record would hold the accountable owner, service criticality and exposure context.
+
+### Prioritization workflow
+
+1. Import an inventory snapshot and validate the asset identifiers. Place ambiguous matches in a review queue.
+2. Link each observation to an asset and an advisory. Retain earlier observations when a feed changes.
+3. Present priority alongside its contributing factors, including external reachability, business impact, intelligence freshness and available remediation.
+4. Record the owner's disposition and the evidence required to close the finding. Reopen the review if a fresh observation contradicts the closure.
+
+### Validation plan
+
+The first test set would include a duplicate advisory, a stale intelligence record, an asset with no owner and two assets carrying the same finding. The queue should show why the paired assets receive different priorities and preserve the timestamps behind both decisions.
+
+The review artifact would be a redacted asset timeline, a screenshot of the priority explanation and a comparison against the hand-labeled test set. These checks apply to the proposed validation exercise.

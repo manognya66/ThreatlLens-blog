@@ -1,0 +1,27 @@
+---
+title: "SQL Injection – Authentication Bypass"
+slug: "sqli-authentication-bypass"
+description: "An OWASP Juice Shop learning exercise on unsafe database queries, authentication boundaries, and monitoring sign-in decisions."
+category: "Offensive Security"
+tags: ["SQL Injection","Authentication Bypass","OWASP A03","Burp Suite"]
+published: "2026-03-12"
+updated: null
+featured: false
+draft: false
+---
+
+## Lab context
+
+This Junior Penetration Tester exercise examined the authentication impact of SQL injection in OWASP Juice Shop. When a database interprets user-controlled data as query syntax, an application can make an incorrect decision about a login.
+
+## Defensive controls
+
+Bind values through database parameters. Keep the database account used by the application narrowly privileged. Handle authentication failures consistently, and keep query diagnostics out of user-facing error messages.
+
+## SOC investigation
+
+Build a timeline from application login events, database errors, session creation, and subsequent account activity. Compare the identity reported by the application with the account to which the session was granted. Repeated login failures or unusual input can justify review, but neither establishes that a session was improperly issued.
+
+## Evidence handling
+
+Record timings, affected application paths, and sanitized event summaries. Exclude credentials, session tokens, and raw sign-in request bodies from incident notes.

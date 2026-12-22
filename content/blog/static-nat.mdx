@@ -1,0 +1,118 @@
+---
+title: "Static NAT Configuration"
+slug: "static-nat"
+description: "Configuring permanent one-to-one NAT mappings across two routers, verifying translations, and understanding inside/outside interfaces."
+category: "Networking and Network Security"
+tags: ["NAT","Static NAT","Cisco IOS"]
+published: "2026-02-05"
+updated: null
+featured: false
+draft: false
+---
+
+## What I Learned
+
+I configured Static NAT between two routers in Packet Tracer to understand how private IP addresses get mapped to public ones. This was my first time seeing NAT actually work.
+
+The concept is simple: one private IP permanently maps to one public IP. But seeing it translate packets in real-time made me realize why servers need this.
+
+## What is Static NAT?
+
+**Static NAT** creates a permanent one-to-one mapping between a private IP and a public IP.
+
+Example: My internal server at 10.0.0.2 is always translated to 50.0.0.3 when communicating outside.
+
+> Use Static NAT when an internal device (like a web server) needs to be reachable from another network using a consistent public IP.
+
+## My Lab Topology
+
+PC1 → Router A → (Serial Link) → Router B → PC2
+
+![Packet Tracer network topology for Static NAT Configuration](/labs/networking/NAT/static_nat.png)
+
+> **Download my Packet Tracer lab:**
+>
+> [Download Lab File](/labs/networking/NAT/static_nat.pkt)
+
+| Device | Interface | IP Address |
+| --- | --- | --- |
+| PC1 | — | 10.0.0.2 |
+| Router A | Fa0/0 | 10.0.0.1 |
+| Router A | S0/0/0 | 20.0.0.1 |
+| Router B | S0/0/0 | 20.0.0.2 |
+| Router B | Fa0/0 | 192.168.0.1 |
+| PC2 | — | 192.168.0.2 |
+
+### NAT Mappings I Created
+
+- Router A: **10.0.0.2 → 50.0.0.3**
+- Router B: **192.168.0.2 → 30.0.0.1**
+
+## Configuration Commands
+
+### Router A
+
+**Cisco IOS**
+
+```bash
+enable
+conf t
+interface fastethernet0/0
+ ip address 10.0.0.1 255.255.255.0
+ ip nat inside
+ no shutdown
+interface serial0/0/0
+ ip address 20.0.0.1 255.255.255.0
+ ip nat outside
+ no shutdown
+ip nat inside source static 10.0.0.2 50.0.0.3
+```
+
+### Router B
+
+**Cisco IOS**
+
+```bash
+enable
+conf t
+interface fastethernet0/0
+ ip address 192.168.0.1 255.255.255.0
+ ip nat inside
+ no shutdown
+interface serial0/0/0
+ ip address 20.0.0.2 255.255.255.0
+ ip nat outside
+ no shutdown
+ip nat inside source static 192.168.0.2 30.0.0.1
+```
+
+### Verification
+
+**Cisco IOS**
+
+```bash
+show ip nat translations
+show ip nat statistics
+```
+
+> **Download my Packet Tracer lab:**
+>
+> [Download Lab File](/labs/networking/NAT/static_nat.pkt)
+
+## Key Takeaways
+
+#### What I Understood
+
+- **Inside interface** = connects to private network
+- **Outside interface** = connects to public network
+- Static mapping is permanent — doesn't change
+- Perfect for servers that need consistent public IPs
+- Each mapping uses one public IP address
+
+### When I'd Use This
+
+Static NAT is ideal when:
+
+- Running a web server that external users need to access
+- Hosting services that require a fixed IP address
+- Need incoming connections from the internet
