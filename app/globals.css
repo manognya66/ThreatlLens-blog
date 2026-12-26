@@ -1208,6 +1208,39 @@ summary:focus-visible {
 .credentials li:last-child {
   border: 0;
 }
+.credential-content {
+  min-width: 0;
+  flex: 1;
+}
+.credential-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 0.75rem;
+}
+.credential-badge {
+  display: block;
+  width: 5.25rem;
+  height: 5.25rem;
+  padding: 0.2rem;
+  object-fit: contain;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #fff;
+}
+.interest-tags {
+  gap: 0.6rem;
+  margin: 0;
+}
+.interest-tags li {
+  border-color: var(--line);
+  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  color: var(--ink);
+  background: var(--panel);
+  font-size: 0.82rem;
+  font-weight: 550;
+}
 .journal-cover {
   display: grid;
   grid-template-columns: 1fr 1fr;

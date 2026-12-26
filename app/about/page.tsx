@@ -32,7 +32,7 @@ export default function About() {
       <Qualifications />
       <section className="info-band">
         <h2>Areas of interest</h2>
-        <Tags tags={profile.interests} />
+        <Tags tags={profile.interests} className="interest-tags" />
       </section>
     </div>
   );

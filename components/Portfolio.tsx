@@ -42,9 +42,15 @@ export function ProjectCard({ item }: { item: Entry }) {
     </article>
   );
 }
-export function Tags({ tags }: { tags: string[] }) {
+export function Tags({
+  tags,
+  className = "",
+}: {
+  tags: string[];
+  className?: string;
+}) {
   return (
-    <ul className="tags">
+    <ul className={className ? `tags ${className}` : "tags"}>
       {tags.map((t) => (
         <li key={t}>{t}</li>
       ))}

@@ -1,4 +1,5 @@
 import { Award, BookOpen, GraduationCap } from "lucide-react";
+import Image from "next/image";
 import { profile } from "@/data/profile";
 
 export function Qualifications() {
@@ -26,12 +27,28 @@ export function Qualifications() {
           {[
             ...profile.certifications.map((item) => ({ ...item, Icon: Award })),
             ...profile.training.map((item) => ({ ...item, Icon: BookOpen })),
-          ].map(({ title, provider, Icon }) => (
+          ].map(({ title, provider, Icon, badges }) => (
             <li className="qualification" key={title}>
               <Icon aria-hidden="true" />
-              <div>
-                <strong>{title}</strong>
-                <p>{provider}</p>
+              <div className="credential-content">
+                <div>
+                  <strong>{title}</strong>
+                  <p>{provider}</p>
+                </div>
+                {badges?.length ? (
+                  <div className="credential-badges">
+                    {badges.map((badge) => (
+                      <Image
+                        className="credential-badge"
+                        key={badge.src}
+                        src={badge.src}
+                        alt={badge.alt}
+                        width={128}
+                        height={128}
+                      />
+                    ))}
+                  </div>
+                ) : null}
               </div>
             </li>
           ))}

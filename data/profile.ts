@@ -21,6 +21,22 @@ export const profile = {
     {
       title: "Google Cloud Cybersecurity Certificate",
       provider: "Google Skills",
+      badges: [
+        {
+          src: "/certificates/google-cloud-cybersecurity.png",
+          alt: "Google Cloud Cybersecurity Certificate badge",
+        },
+      ],
+    },
+    {
+      title: "Fortinet NSE 1 Certified in Cybersecurity",
+      provider: "Fortinet",
+      badges: [
+        {
+          src: "/certificates/fortinet-nse-1-cybersecurity.png",
+          alt: "Fortinet NSE 1 Certified in Cybersecurity badge",
+        },
+      ],
     },
     {
       title: "Cybersecurity Compliance Framework, Standards & Regulations",
@@ -37,16 +53,42 @@ export const profile = {
   ],
   training: [
     {
+      title: "Cybersecurity and Cloud Fundamentals v1.0",
+      provider: "Fortinet",
+      badges: [
+        {
+          src: "/certificates/fortinet-cybersecurity-and-cloud-fundamentals.png",
+          alt: "Fortinet NSE 1 Exam: Cybersecurity and Cloud Fundamentals v1.0 badge",
+        },
+      ],
+    },
+    {
       title: "CCNA/CCNP and MCSA/MCSE curricula",
       provider: "Systech Hardware and Networking Academy",
     },
     {
-      title: "Networking Basics and Introduction to Cybersecurity",
+      title: "Networking Basics",
       provider: "Cisco Networking Academy",
+      badges: [
+        {
+          src: "/certificates/cisco-networking-basics.png",
+          alt: "Cisco Networking Academy Networking Basics verified badge",
+        },
+      ],
+    },
+    {
+      title: "Introduction to Cybersecurity",
+      provider: "Cisco Networking Academy",
+      badges: [
+        {
+          src: "/certificates/cisco-introduction-to-cybersecurity.png",
+          alt: "Cisco Networking Academy Introduction to Cybersecurity verified badge",
+        },
+      ],
     },
   ],
   interests: [
-    "Threat hunting",
+    "Threat Hunting",
     "Detection engineering",
     "Incident investigation",
     "Security automation",
